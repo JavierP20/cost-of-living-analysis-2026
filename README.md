@@ -8,20 +8,20 @@
 
 This project brings together three public U.S. economic series to examine inflation, wages, and fuel prices over time. Its purpose is to distinguish **nominal wage growth** from **purchasing power**, examine fuel-price volatility, and communicate what the data can and cannot establish.
 
-> **Status:** The data-cleaning notebook, analysis-ready CSVs, and author-supplied final [Power BI dashboard](powerbi/cost_of_living_dashboard.pbix) are included. Four original page screenshots and a four-page PDF export are now included below. The Python notebook and cleaned CSVs have been regenerated and checked for calendar-month year-over-year alignment. The Power BI model, DAX measures, saved visuals, and refresh behavior are separate and remain to be verified against the corrected data.
+> **Status:** The Python notebook and cleaned CSVs have been corrected and verified for calendar-month year-over-year alignment. The original [Power BI file](powerbi/cost_of_living_dashboard.pbix) and its previews are preserved as **legacy, pre-correction artifacts**. Inspection confirmed that the embedded report data and several measures/visuals need revision. A replacement is in development; no refreshed or validated replacement Power BI report is published yet. Use the [verified dataset findings](#verified-dataset-findings) for the corrected numerical results.
 
-## Power BI dashboard
+## Legacy Power BI dashboard
 
-- [Download the Power BI file](powerbi/cost_of_living_dashboard.pbix?raw=true)
-- [Opening instructions and verification details](powerbi/README.md)
+- [Download the original Power BI file (pre-correction)](powerbi/cost_of_living_dashboard.pbix?raw=true)
+- [Opening instructions and model audit](powerbi/README.md)
 
-Download the PBIX and open it in Power BI Desktop. This is a downloadable report file; no hosted interactive report link is provided. To refresh, you may need to update local data-source paths or credentials. Refresh success and correspondence with the repository CSVs have not been verified.
+The PBIX is the original downloadable report, not an updated version. There is no hosted interactive report. Its query references a hard-coded local Windows CSV path. A successful refresh with the corrected data and revised measures has not been demonstrated.
 
 ## Dashboard previews
 
-The original PNG screenshots are preserved at their supplied resolution without resizing or recompression. These are static views of the report's saved filter state, captured before the CSV correction; the displayed values have not yet been verified against the revised data.
+**Legacy previews (pre-correction):** The original PNG screenshots and four-page PDF are preserved for reference, not as evidence of the corrected results. They show the old report's saved state and have not been regenerated. Several displayed metrics and visual definitions need correction.
 
-[View or download the four-page dashboard PDF](exports/cost_of_living_dashboard.pdf)
+[View or download the original four-page dashboard PDF (pre-correction)](exports/cost_of_living_dashboard.pdf)
 
 ### Page 1: Executive overview
 
@@ -39,11 +39,14 @@ The original PNG screenshots are preserved at their supplied resolution without 
 
 ![Purchasing power and real wage index; original page titled Wage](screenshots/purchasing_power.png)
 
-### Items for future dashboard review
+### Confirmed legacy model and visual issues
 
-- **Page 4 forecast:** The chart extends beyond 2026 toward 2040. Clearly distinguish projections from observed data and document the last observed date, forecast method, assumptions, horizon, and uncertainty interval. The forecast has not been validated.
-- **Page 3 aggregation:** Investigate the `Sum of cpi` and `Sum of gas_price` labels and underlying measures. Confirm the time grain and aggregation; adding index levels or prices across periods can mislead. Use explicit units and labels matching the verified calculations.
-- **Readability and interpretation:** Improve text contrast, shorten dense summaries, avoid clipped or scrolling text in static exports, and add date ranges to the wage-duration bars. Verify the executive overview's `Real Wage Index` label against its measure and distinguish latest values from period averages.
+- **Old embedded data:** The PBIX contains all 427 rows of the pre-correction analysis CSV. Latest CPI and wage growth measures use those saved YoY values directly, so the five affected observations are stale. For March 2026, the embedded CPI and hourly wage YoY values are +3.32% and +3.82%, rather than the corrected +3.29% and +3.38%.
+- **Executive overview:** The visual labeled `Real Wage Index` actually averages CPI; it is not the CPI-adjusted wage index.
+- **Gas-price comparison:** Its CPI and gasoline price values are summed across observations. Summing price or index levels across months is misleading; the replacement should use appropriate month-level measures with explicit units.
+- **Purchasing power:** The original wage comparison preview shows CPI at 3.3%, wage growth at 3.82% and a card titled `Latest Real Wage Growth` at 0.50%. The last value is the difference between wage and CPI growth, a percentage-point gap, not an exact real wage growth rate. The corrected March 2026 exact growth rate is approximately +0.10%; the replacement will distinguish the two measures.
+- **Refresh:** A hard-coded local Windows CSV path prevents portable refresh without reconfiguration. A refresh of the corrected data and revised dashboard is still to be tested in Power BI Desktop.
+- **Forecast and readability:** The chart extending toward 2040 has not been validated; projected and observed values require clear separation and documented methods. Text contrast, clipped summaries, chart labels, and date ranges are also planned for revision.
 
 ## Questions explored
 
@@ -100,7 +103,7 @@ The source extracts cover the common analysis period from August 1990 to March 2
 
 In March 2026, nominal hourly earnings barely outpaced CPI, yielding approximately **+0.10%** in exact year-over-year real wage growth. The gas-price series rose 17.48% from the same month a year earlier. These describe the repository's historical extracts and wage population, not current economic conditions or every household's purchasing power.
 
-**Validation:** All three raw CSVs were processed through the notebook with pandas 2.2.3. The full CSV reproduced byte-for-byte; the complete analysis dataset retained 427 unique months. An independent same-month lookup validated every YoY result, including the missing first-year comparisons. Exactly five rows changed, confined to the three YoY columns; all price, wage and real-wage-index levels were unchanged. The PBIX and its original exports have not been verified against these data.
+**Validation:** All three raw CSVs were processed through the notebook with pandas 2.2.3. The full CSV reproduced byte-for-byte; the complete analysis dataset retained 427 unique months. An independent same-month lookup validated every YoY result, including the missing first-year comparisons. Exactly five rows changed, confined to the three YoY columns; all price, wage and real-wage-index levels were unchanged. The legacy PBIX was inspected and confirmed to contain the old 427-row dataset; its original exports are pre-correction. A corrected replacement report and refresh verification remain outstanding.
 
 ## Repository layout
 
@@ -157,9 +160,10 @@ To execute the notebook locally, install Python, Jupyter, and pandas; start Jupy
 
 - [x] Validate monthly coverage and correct the 12-month change calculations.
 - [x] Resolve the cleaned full-dataset filename discrepancy.
-- [x] Publish the author-supplied final Power BI file.
-- [ ] Inspect and validate the Power BI model, measures, visuals, and refresh behavior.
-- [x] Publish original page screenshots and the four-page PDF export.
+- [x] Preserve the original Power BI file and pre-correction exports for reference.
+- [x] Inspect the embedded report data and identify confirmed model and visual issues.
+- [ ] Build and validate the replacement Power BI report, measures, visuals, and refresh behavior.
+- [ ] Replace the legacy previews after a successful corrected report refresh.
 - [ ] Address screenshot readability, chart aggregation labels, and forecast documentation.
 - [ ] Document DAX measures and the dashboard data model.
 - [x] Document verified CSV findings, time frames, and the missing-month correction.
