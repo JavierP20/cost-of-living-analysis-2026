@@ -8,7 +8,7 @@
 
 This project brings together three public U.S. economic series to examine inflation, wages, and fuel prices over time. Its purpose is to distinguish **nominal wage growth** from **purchasing power**, examine fuel-price volatility, and communicate what the data can and cannot establish.
 
-> **Status:** The data-cleaning notebook, analysis-ready CSVs, and author-supplied final [Power BI dashboard](powerbi/cost_of_living_dashboard.pbix) are included. Four original page screenshots and a four-page PDF export are now included below. Verified numerical findings remain pending. File integrity checks do not validate the Power BI model, DAX measures, analytical conclusions, or refresh behavior; those remain to be reviewed.
+> **Status:** The data-cleaning notebook, analysis-ready CSVs, and author-supplied final [Power BI dashboard](powerbi/cost_of_living_dashboard.pbix) are included. Four original page screenshots and a four-page PDF export are now included below. The Python notebook and cleaned CSVs have been regenerated and checked for calendar-month year-over-year alignment. The Power BI model, DAX measures, saved visuals, and refresh behavior are separate and remain to be verified against the corrected data.
 
 ## Power BI dashboard
 
@@ -19,7 +19,7 @@ Download the PBIX and open it in Power BI Desktop. This is a downloadable report
 
 ## Dashboard previews
 
-The original PNG screenshots are preserved at their supplied resolution without resizing or recompression. These are static views of the report's saved filter state.
+The original PNG screenshots are preserved at their supplied resolution without resizing or recompression. These are static views of the report's saved filter state, captured before the CSV correction; the displayed values have not yet been verified against the revised data.
 
 [View or download the four-page dashboard PDF](exports/cost_of_living_dashboard.pdf)
 
@@ -73,8 +73,8 @@ The [data-cleaning notebook](notebooks/data_cleaning.ipynb):
 2. Standardizes field names and converts dates and numeric columns.
 3. Resamples weekly gas prices to a monthly **arithmetic mean**.
 4. Left-joins monthly CPI, gasoline, and wage observations by date.
-5. Creates an analysis subset with nonmissing values in all three series.
-6. Calculates 12-observation percentage changes and a CPI-adjusted wage index.
+5. Establishes the shared analysis period and aligns its observations to a complete month-start calendar.
+6. Calculates changes against the same month one year earlier without filling missing data, then retains months with all three observed values and calculates the CPI-adjusted wage index.
 7. Exports the merged and analysis-ready datasets to CSV.
 
 **Calculation notes**
@@ -84,9 +84,23 @@ The [data-cleaning notebook](notebooks/data_cleaning.ipynb):
 - `Gas YoY % = (Gas_t / Gas_(t-12) - 1) × 100`
 - `Real wage index` is proportional to `hourly_wage / CPI`, rebased to 100 in the first valid analysis observation.
 
-The exact real wage growth rate is `((1 + nominal_wage_growth) / (1 + CPI_inflation) - 1) × 100`. Subtracting CPI inflation from wage growth is only an approximation.
+The exact real wage growth rate is `((1 + nominal_wage_growth/100) / (1 + CPI_inflation/100) - 1) × 100` when the input growth rates are percentages. Subtracting CPI inflation from wage growth is only an approximation.
 
-**Important validation item:** The current notebook calculates 12-row changes *after* filtering for complete observations. These are true 12-month changes only when the filtered series contains uninterrupted monthly rows. Before presenting results as YoY, validate monthly continuity or use a calendar-based 12-month join. Also verify the date convention used when resampling weekly gasoline observations.
+## Verified dataset findings
+
+The source extracts cover the common analysis period from August 1990 to March 2026 (427 complete monthly observations). October 2025 lacks a CPI observation, consistent with the [BLS November 2025 CPI release](https://www.bls.gov/news.release/archives/cpi_12182025.htm). Its gas price and wage observations remain in the full CSV; no CPI observation was imputed. The original row-based calculation shifted the five later comparisons back 13 months. The revised notebook instead uses a complete monthly calendar and preserves the original analysis period and real-wage-index levels.
+
+| Observation | CPI YoY | Hourly wage YoY | Gas price YoY |
+|---|---:|---:|---:|
+| November 2025 | +2.70% | +4.02% | -0.11% |
+| December 2025 | +2.65% | +3.82% | -4.08% |
+| January 2026 | +2.39% | +3.73% | -8.68% |
+| February 2026 | +2.43% | +3.66% | -6.83% |
+| March 2026 | +3.29% | +3.38% | +17.48% |
+
+In March 2026, nominal hourly earnings barely outpaced CPI, yielding approximately **+0.10%** in exact year-over-year real wage growth. The gas-price series rose 17.48% from the same month a year earlier. These describe the repository's historical extracts and wage population, not current economic conditions or every household's purchasing power.
+
+**Validation:** All three raw CSVs were processed through the notebook with pandas 2.2.3. The full CSV reproduced byte-for-byte; the complete analysis dataset retained 427 unique months. An independent same-month lookup validated every YoY result, including the missing first-year comparisons. Exactly five rows changed, confined to the three YoY columns; all price, wage and real-wage-index levels were unchanged. The PBIX and its original exports have not been verified against these data.
 
 ## Repository layout
 
@@ -118,7 +132,7 @@ The exact real wage growth rate is `((1 + nominal_wage_growth) / (1 + CPI_inflat
     └── README.md
 ```
 
-**Reproducibility:** The notebook uses relative paths assuming it is run from the `notebooks/` working directory. Its full-dataset export path currently spells the filename `cost_of_living_monthly_full.csv`, whereas the committed file is `cost_of_living_monthly_fully.csv`. Resolve this naming mismatch before claiming exact reproduction of the committed outputs.
+**Reproducibility:** The notebook uses relative paths assuming it is run from the `notebooks/` working directory. It writes the repository's existing `cost_of_living_monthly_fully.csv` and `cost_of_living_monthly_analysis.csv`. The saved source extracts were processed and checked using pandas 2.2.3.
 
 ## How to review
 
@@ -141,14 +155,15 @@ To execute the notebook locally, install Python, Jupyter, and pandas; start Jupy
 
 ## Next milestones
 
-- [ ] Validate complete monthly coverage and the 12-month change calculations.
-- [ ] Resolve the cleaned full-dataset filename discrepancy.
+- [x] Validate monthly coverage and correct the 12-month change calculations.
+- [x] Resolve the cleaned full-dataset filename discrepancy.
 - [x] Publish the author-supplied final Power BI file.
 - [ ] Inspect and validate the Power BI model, measures, visuals, and refresh behavior.
 - [x] Publish original page screenshots and the four-page PDF export.
 - [ ] Address screenshot readability, chart aggregation labels, and forecast documentation.
 - [ ] Document DAX measures and the dashboard data model.
-- [ ] Add **verified numeric findings**, time frames, and actionable interpretations.
+- [x] Document verified CSV findings, time frames, and the missing-month correction.
+- [ ] Verify the report's numerical findings and include actionable interpretations.
 - [ ] Include data-refresh date and a reproducible environment/requirements file.
 
 ---
